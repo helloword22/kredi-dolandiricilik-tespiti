@@ -1,4 +1,4 @@
-# BST401 – Kredi Kartı Dolandırıcılığı Tespiti
+# Kredi Kartı Dolandırıcılığı Tespiti
 
 Bu aşamada veri keşfi, rastgele ve kronolojik bölme ile sızıntı kontrolleri yer alır.
 
