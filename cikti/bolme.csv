@@ -1,0 +1,7 @@
+﻿Bölme,Küme,İşlem,Dolandırıcılık,Oran (%),İlk saat,Son saat
+Rastgele tabakalı,eğitim,198608,331,0.1667,0.0,48.0
+Rastgele tabakalı,doğrulama,42558,71,0.1668,0.0,48.0
+Rastgele tabakalı,test,42560,71,0.1668,0.0,48.0
+Kronolojik,eğitim,198607,366,0.1843,0.0,36.92
+Kronolojik,doğrulama,42558,55,0.1292,36.92,42.03
+Kronolojik,test,42561,52,0.1222,42.03,48.0

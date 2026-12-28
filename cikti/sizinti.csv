@@ -1,0 +1,8 @@
+﻿Bölme,Kontrol,Sonuç
+Rastgele tabakalı,Satırların tamamı kümelere dağıldı,GEÇTİ
+Rastgele tabakalı,Bir satır iki kümede yer almıyor,GEÇTİ
+Rastgele tabakalı,Kümeler arasında birebir aynı kayıt yok,GEÇTİ
+Kronolojik,Satırların tamamı kümelere dağıldı,GEÇTİ
+Kronolojik,Bir satır iki kümede yer almıyor,GEÇTİ
+Kronolojik,Kümeler arasında birebir aynı kayıt yok,GEÇTİ
+Kronolojik,Eğitim < doğrulama < test zaman sırası,GEÇTİ
