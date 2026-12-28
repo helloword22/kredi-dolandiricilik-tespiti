@@ -14,6 +14,8 @@ from sklearn.model_selection import train_test_split
 TOHUM = 42
 EGITIM, DOGRULAMA = 0.70, 0.15          # kalan %15 test
 CIKTI = Path("cikti")
+# saatlik.csv ve zaman.png incelenerek seçildi: işlemlerin en aza indiği saatler
+SAKIN_SAATLER = [*range(1, 7), *range(25, 31)]
 
 
 def tablo(df):
@@ -85,6 +87,18 @@ def main():
     saatlik = df.groupby(saat)["Class"].agg(["size", "sum"]).rename_axis("Saat").reset_index()
     saatlik.columns = ["Saat", "İşlem", "Dolandırıcılık"]
 
+    sakin = saat.isin(SAKIN_SAATLER)
+    sakin_tablo = pd.DataFrame([{"Saatler": n, "İşlem": int(m.sum()), "Dolandırıcılık": int(df.loc[m, "Class"].sum()),
+                                 "Oran (%)": round(100 * df.loc[m, "Class"].mean(), 4)}
+                                for n, m in (("Sakin (1-6 ve 25-30)", sakin), ("Diğer", ~sakin))])
+    dol = df.loc[df["Class"] == 1, "Amount"]
+    grup = pd.cut(dol, [-1, 10, 100, float("inf")], labels=["10 ve altı", "10-100", "100 üstü"])
+    tutar_grup = dol.groupby(grup, observed=False).agg(["size", "sum"]).rename_axis("Tutar").reset_index()
+    tutar_grup.columns = ["Tutar (avro)", "Dolandırıcılık", "Toplam tutar"]
+    tutar_grup["Sayıdaki pay (%)"] = (100 * tutar_grup["Dolandırıcılık"] / len(dol)).round(1)
+    tutar_grup["Tutardaki pay (%)"] = (100 * tutar_grup["Toplam tutar"] / dol.sum()).round(1)
+    tutar_grup["Toplam tutar"] = tutar_grup["Toplam tutar"].round(2)
+
     # 3) İki bölme ve sızıntı kontrolleri
     bolmeler = {"Rastgele tabakalı": rastgele_bol(df), "Kronolojik": kronolojik_bol(df)}
     ozet = pd.concat([bolme_ozeti(a, k) for a, k in bolmeler.items()])
@@ -117,16 +131,20 @@ def main():
     plt.close(fig)
 
     # 5) Rapor: yalnızca hesaplanan sayılar yazılır, yorum içermez.
-    for ad, t in (("genel", genel), ("tutar", tutar), ("saatlik", saatlik), ("bolme", ozet), ("sizinti", kontrol)):
+    for ad, t in (("genel", genel), ("tutar", tutar), ("saatlik", saatlik),
+                  ("sakin_saatler", sakin_tablo), ("tutar_grup", tutar_grup), ("bolme", ozet), ("sizinti", kontrol)):
         t.to_csv(CIKTI / f"{ad}.csv", index=False, encoding="utf-8-sig")
     rapor = ["# Veri keşif raporu", f"Dosya: {yol.name} | Tohum: {TOHUM}",
              "## 1. Sınıf dağılımı ve tekrar kayıtlar", tablo(genel),
              f"Eksik değer sayısı: {int(ham.isna().sum().sum())}",
              "## 2. Amount", tablo(tutar), "![Tutar](tutar.png)",
-             "## 3. Time", f"Kapsanan süre: {df['Time'].max() / 3600:.1f} saat", "![Zaman](zaman.png)",
+             "Dolandırıcılıkların tutara göre dağılımı:", tablo(tutar_grup),
+             f"Tutarı 0 olan dolandırıcılık sayısı: {int((dol == 0).sum())}",
+             "## 3. Time", f"Kapsanan süre: {df['Time'].max() / 3600:.1f} saat", "![Zaman](zaman.png)", tablo(sakin_tablo),
              "## 4. Bölmeler", tablo(ozet), "## 5. Sızıntı kontrolleri", tablo(kontrol)]
     (CIKTI / "veri_kesif_raporu.md").write_text("\n\n".join(rapor) + "\n", encoding="utf-8")
-    print(genel.to_string(index=False), "\n\n", ozet.to_string(index=False), "\n\n", kontrol.to_string(index=False))
+    print(genel.to_string(index=False), "\n\n", ozet.to_string(index=False), "\n\n",
+          sakin_tablo.to_string(index=False), "\n\n", tutar_grup.to_string(index=False), "\n\n", kontrol.to_string(index=False))
     if (kontrol["Sonuç"] == "KALDI").any():
         sys.exit("\nSızıntı kontrolü kaldı; rapora bak.")
     print("\nRapor hazır: cikti/veri_kesif_raporu.md")

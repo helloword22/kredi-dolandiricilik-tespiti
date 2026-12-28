@@ -21,11 +21,26 @@ Eksik değer sayısı: 0
 
 ![Tutar](tutar.png)
 
+Dolandırıcılıkların tutara göre dağılımı:
+
+| Tutar (avro) | Dolandırıcılık | Toplam tutar | Sayıdaki pay (%) | Tutardaki pay (%) |
+|---|---|---|---|---|
+| 10 ve altı | 238 | 449.31 | 50.3 | 0.8 |
+| 10-100 | 110 | 6407.15 | 23.3 | 10.9 |
+| 100 üstü | 125 | 51734.93 | 26.4 | 88.3 |
+
+Tutarı 0 olan dolandırıcılık sayısı: 25
+
 ## 3. Time
 
 Kapsanan süre: 48.0 saat
 
 ![Zaman](zaman.png)
+
+| Saatler | İşlem | Dolandırıcılık | Oran (%) |
+|---|---|---|---|
+| Sakin (1-6 ve 25-30) | 20277 | 118 | 0.5819 |
+| Diğer | 263449 | 355 | 0.1348 |
 
 ## 4. Bölmeler
 
